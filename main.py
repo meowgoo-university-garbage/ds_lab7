@@ -1,6 +1,9 @@
 import pandas as pd
 import numpy as np
 
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+
 
 def load_data(path):
 
@@ -46,19 +49,63 @@ def voronin(path, gs, doMax):
     scores = np.zeros(ncols)
 
     ncrit = len(gs)
+    nrows = ncrit
+
+
+
+
 
     rows = [None] * ncrit
     for i in range(ncrit):
         rows[i] = get_row(data, i)
         rows[i] += 0.01 # NOTE: to prevent divisions by zero
 
+
+
+
+    x = np.arange(ncols)
+    y = np.arange(nrows)
+    x, y = np.meshgrid(x, y)
+
+    x = x.ravel()
+    y = y.ravel()
+
+    z = [None] * (nrows * ncols)
+    col = [None] * (nrows * ncols)
+    for cri in range(ncrit):
+        for opt in range(ncols):
+            z[opt + ncols * cri] = gs[cri] * rows[cri][opt] / np.sum(rows[cri])
+            col[opt + ncols * cri] = "green" if doMax[cri] else "red"
+
+    fig = plt.figure()
+    ax = fig.add_subplot(111, projection='3d')
+
+    ax.bar3d(x, y, np.zeros_like(z), 0.8, 0.8, z, color=col, shade = True)
+
+    ax.set_title("Visualized")
+    ax.set_xlabel("Things")
+    ax.set_ylabel("Criteria")
+    ax.set_zlabel("Score")
+
+    plt.show()
+
+
+
+
+
     for i in range(ncrit):
         if doMax[i]:
             rows[i] = 1.0 / rows[i]
 
-
     for i in range(ncrit):
         rows[i] = rows[i] / np.sum(rows[i])
+
+
+
+
+
+
+
 
 
     gsum = sum(gs)
@@ -87,6 +134,10 @@ def main():
     gs = [     5,     1,     4,     1,     1,     2,     2, ]
     ms = [  True,  True, False, False, False,  True,  True, ]
     voronin("data.xls", gs, ms)
+
+
+
+
 
 main()
 
